@@ -13,6 +13,7 @@ ShellRoot {
 
     Bar {}
     WorkSpaceView {}
+    LowBattery {}
     // Notification {
     //     server: notifServer
     // }

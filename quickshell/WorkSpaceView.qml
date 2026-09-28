@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import QtQuick.Layouts
 import Quickshell.Io
 import Quickshell.Widgets
+import Quickshell.Wayland
 
 Item {
     id: root
@@ -33,6 +34,11 @@ Item {
         return null
     }
 
+    function hidePanels() {
+        panel_left.visible = false
+        panel_right.visible = false
+    }
+
     // 一个工作区总览面板；左右两侧各放一个，右侧的 mirrored 为 true
     component WorkspacePanel: PanelWindow {
         id: panel
@@ -40,9 +46,14 @@ Item {
         required property int firstWorkspaceId
         // 右侧面板为 true：窗口的 x 坐标左右镜像，面板贴右上角
         property bool mirrored: false
+        // 是否在显示时抢占键盘焦点；两个面板只让其中一个抓，避免互相争抢
+        property bool capturesKeyboard: false
 
         visible: false
         color: "transparent"
+
+        focusable: panel.capturesKeyboard
+        WlrLayershell.keyboardFocus: panel.capturesKeyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         anchors {
             top: true
@@ -60,6 +71,13 @@ Item {
         // 否则内容贴在面板左上角，多出来的宽度会全堆到右侧
         implicitWidth: root.workspaceWidth
         implicitHeight: root.workspaceHeight * root.workspacePerPanel + (root.workspacePerPanel - 1) * root.gap
+
+        // 接收键盘输入用，ESC 收起
+        Item {
+            anchors.fill: parent
+            focus: true
+            Keys.onEscapePressed: root.hidePanels()
+        }
 
         ColumnLayout {
             spacing: root.gap
@@ -159,6 +177,7 @@ Item {
         id: panel_left
         firstWorkspaceId: root.leftFirstWorkspace
         mirrored: false
+        capturesKeyboard: true
     }
 
     WorkspacePanel {
@@ -179,7 +198,7 @@ Item {
     IpcHandler {
         target: "workspace_view"
 
-        // 由 hyprland 绑定触发（Super + B），再按一次收起
+        // hyprland 绑定触发（Super + B）显示，ESC 或再按一次收起
         function workspace_view():void {
             const shown = !panel_left.visible
             panel_left.visible = shown
