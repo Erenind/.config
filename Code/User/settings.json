@@ -4,7 +4,7 @@
     "fittencode.languagePreference.commentPreference": "zh-cn",
     "editor.stickyScroll.enabled": false,
     "editor.fontFamily": "'JetBrainsMono Nerd Font Mono','Noto Sans Mono CJK SC'",
-    "http.proxy": "socks5://127.0.0.1:10808",
+    "http.proxy": "socks5://127.0.0.1:7897",
     "animations.Enabled": true,
     "editor.cursorSmoothCaretAnimation": "on",
     "editor.fontSize": 16,
@@ -75,7 +75,6 @@
     "Lua.workspace.library": [
         "/run/current-system/sw/share/hypr/stubs/hl.meta.lua"
     ],
-    "workbench.layoutControl.enabled": false,
     "workbench.openInAgents.enabled": false,
     "workbench.browser.showInTitleBar": false,
     "chat.agentsControl.enabled": "hidden",
@@ -83,9 +82,15 @@
     "c-cpp-compile-run.c-compiler": "/nix/store/sf94i342x394ls6l9pfzrvh1f6dmhqzm-gcc-wrapper-15.2.0/bin/gcc",
     "security.workspace.trust.untrustedFiles": "open",
     "qmlFormat.command": "",
-    "workbench.navigationControl.enabled": false,
     "chat.titleBar.openInAgentsWindow.enabled": false,
     "editor.cursorSurroundingLines": 4,
     "c-cpp-compile-run.c-flags": "-Wall -Wextra -g3 -lm",
-    "terminal.integrated.stickyScroll.enabled": false
+    "terminal.integrated.stickyScroll.enabled": false,
+    "chat.disableAIFeatures": true,
+    // "workbench.editor.showTabs": "none",
+    "workbench.navigationControl.enabled": false,
+    "workbench.layoutControl.enabled": false,
+    "diffEditor.ignoreTrimWhitespace": true,
+    "git.confirmSync": false,
+    "diffEditor.hideUnchangedRegions.enabled": true
 }

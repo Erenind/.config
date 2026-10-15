@@ -87,7 +87,7 @@ hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("qs ipc call brightness brightness do
 -- workspace view (toggle)
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("qs ipc call workspace_view workspace_view"))
 
-hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("qs ipc call lowbattery_warn visible"))
+-- hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("qs ipc call lowbattery_warn visible"))
 
 -- lock
 hl.bind(mainMod .. " + L",hl.dsp.exec_cmd("hyprlock"))

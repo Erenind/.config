@@ -11,8 +11,40 @@ PanelWindow {
     Colors {id:wal}
     BatteryInfo { id: battery }
 
-    // 电量低于等于该值时自动弹出
-    property int lowThreshold: 20
+    // 放电时只在跨过这些阈值时各弹一次（从高到低写）
+    property var warnThresholds: [20, 10]
+    // 已经弹过的阈值；电量充回最高阈值以上后自动复位，下次放电可以再提醒
+    property var firedThresholds: []
+
+    // 把已经弹过的阈值清空，只在真正充回阈值之上时才复位
+    function _resetIfCharged(capacity) {
+        let highest = 0
+        for (let i = 0; i < warnThresholds.length; i++)
+            highest = Math.max(highest, warnThresholds[i])
+        if (capacity > highest && firedThresholds.length > 0)
+            firedThresholds = []
+    }
+
+    // 容量变化时检查是否跨过了还没提醒过的阈值
+    function _checkThresholds() {
+        const capacity = battery.capacity
+        root._resetIfCharged(capacity)
+
+        const fired = firedThresholds.slice()
+        let hit = false
+        for (let i = 0; i < warnThresholds.length; i++) {
+            const threshold = warnThresholds[i]
+            if (capacity <= threshold && fired.indexOf(threshold) === -1) {
+                fired.push(threshold)
+                hit = true
+            }
+        }
+
+        if (hit) {
+            firedThresholds = fired
+            root.visible = true
+        }
+    }
 
     anchors {
         top:true
@@ -32,12 +64,11 @@ PanelWindow {
     focusable: true
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
-    // 电量掉到阈值以下自动弹出（capacity 只在数值真正变化时才会通知）
+    // 电量掉到 20 / 10 时各弹一次，之后继续掉到更低也不会反复弹
     Connections {
         target: battery
         function onCapacityChanged() {
-            if (battery.capacity <= root.lowThreshold)
-                root.visible = true
+            root._checkThresholds()
         }
     }
 

@@ -24,6 +24,17 @@ Item {
     readonly property real workspaceWidth: resolusion_width * scaling
     readonly property real workspaceHeight: resolusion_height * scaling
 
+    // 出现动画参数
+    readonly property int slideDuration: 420        // 单个工作区滑入耗时
+    readonly property int staggerMs: 60             // 上下相邻两行之间的错开时间
+    readonly property real slideDistance: workspaceWidth + gap  // 起始位置完全在屏幕外
+
+    // 退出动画参数
+    readonly property int exitDuration: 300         // 单个工作区滑出耗时
+    readonly property int exitStaggerMs: 40         // 退出时相邻两行的错开时间
+    readonly property bool exitReverseOrder: true   // 退出时从下往上依次滑出
+    readonly property int hideSlack: 60             // 退出动画播完到真正隐藏窗口的余量
+
     // 按工作区 id 查找，还没创建的返回 null（面板里留空）
     function workspaceById(id) {
         const values = Hyprland.workspaces.values
@@ -35,8 +46,8 @@ Item {
     }
 
     function hidePanels() {
-        panel_left.visible = false
-        panel_right.visible = false
+        panel_left.hide()
+        panel_right.hide()
     }
 
     // 一个工作区总览面板；左右两侧各放一个，右侧的 mirrored 为 true
@@ -48,6 +59,35 @@ Item {
         property bool mirrored: false
         // 是否在显示时抢占键盘焦点；两个面板只让其中一个抓，避免互相争抢
         property bool capturesKeyboard: false
+        // 出现动画开关：true 时各行从上到下依次滑入
+        property bool revealed: false
+
+        // 退出动画总共需要的时间，播完再真正隐藏窗口，
+        // 否则面板一隐藏 Wayland 表面就没了，动画会被直接掐掉
+        readonly property int exitTotalMs: root.exitDuration
+                                           + (root.workspacePerPanel - 1) * root.exitStaggerMs
+                                           + root.hideSlack
+
+        function show() {
+            hideTimer.stop()
+            visible = true
+            revealed = true
+        }
+
+        function hide() {
+            if (!visible) {
+                revealed = false
+                return
+            }
+            revealed = false
+            hideTimer.restart()
+        }
+
+        Timer {
+            id: hideTimer
+            interval: panel.exitTotalMs
+            onTriggered: panel.visible = false
+        }
 
         visible: false
         color: "transparent"
@@ -63,13 +103,14 @@ Item {
 
         margins {
             top: root.gap
-            left: panel.mirrored ? 0 : root.gap
-            right: panel.mirrored ? root.gap : 0
+            // 贴住屏幕左右边缘，多出来的 gap 留在窗口外侧，
+            // 这样行滑入时是被屏幕边缘裁切，像是从两侧滑进来
+            left: 0
+            right: 0
         }
 
-        // 面板尺寸正好等于内容，留白全部交给 margins，
-        // 否则内容贴在面板左上角，多出来的宽度会全堆到右侧
-        implicitWidth: root.workspaceWidth
+        // 面板尺寸等于内容再加上屏幕边缘那一段 gap，留白交给内容的 x 偏移
+        implicitWidth: root.workspaceWidth + root.gap
         implicitHeight: root.workspaceHeight * root.workspacePerPanel + (root.workspacePerPanel - 1) * root.gap
 
         // 接收键盘输入用，ESC 收起
@@ -80,6 +121,8 @@ Item {
         }
 
         ColumnLayout {
+            // 让内容相对窗口向内侧偏移 gap，窗口最外侧那一条就被屏幕边缘裁掉
+            x: root.gap
             spacing: root.gap
 
             Repeater {
@@ -88,6 +131,78 @@ Item {
                 Rectangle {
                     id: workspace_rect
                     required property int index
+
+                    // 出现动画进度：0 = 停在屏幕外，1 = 完全就位
+                    property real entrance: 0
+
+                    // 左侧面板从左边滑入，镜像的右侧面板从右边滑入
+                    transform: Translate {
+                        x: (1 - workspace_rect.entrance) * root.slideDistance * (panel.mirrored ? 1 : -1)
+                    }
+                    opacity: workspace_rect.entrance
+
+                    // 面板显示时，每行按 index 依次延迟启动滑入
+                    SequentialAnimation {
+                        id: entranceAnim
+
+                        PauseAnimation { duration: workspace_rect.index * root.staggerMs }
+
+                        NumberAnimation {
+                            target: workspace_rect
+                            property: "entrance"
+                            from: 0
+                            to: 1
+                            duration: root.slideDuration
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+
+                    // 面板收起时反向滑出，默认从下往上一行行退场
+                    SequentialAnimation {
+                        id: exitAnim
+
+                        PauseAnimation {
+                            duration: (root.exitReverseOrder
+                                       ? root.workspacePerPanel - 1 - workspace_rect.index
+                                       : workspace_rect.index) * root.exitStaggerMs
+                        }
+
+                        // 不写 from，动画中途被打断也能从当前进度接着滑出
+                        NumberAnimation {
+                            target: workspace_rect
+                            property: "entrance"
+                            to: 0
+                            duration: root.exitDuration
+                            easing.type: Easing.InCubic
+                        }
+                    }
+
+                    Connections {
+                        target: panel
+
+                        function onRevealedChanged() {
+                            if (panel.revealed) {
+                                exitAnim.stop()
+                                // 先复位再重启，避免上一轮的残值让行直接闪现在位
+                                workspace_rect.entrance = 0
+                                entranceAnim.restart()
+                            } else {
+                                entranceAnim.stop()
+                                if (panel.visible)
+                                    exitAnim.restart()
+                                else {
+                                    exitAnim.stop()
+                                    workspace_rect.entrance = 0
+                                }
+                            }
+                        }
+                    }
+
+                    // 万一面板内容是在显示之后才创建的，这里补一次启动
+                    Component.onCompleted: {
+                        if (panel.visible && panel.revealed)
+                            entranceAnim.restart()
+                    }
 
                     readonly property int workspaceId: panel.firstWorkspaceId + workspace_rect.index
                     readonly property var workspace: root.workspaceById(workspace_rect.workspaceId)
@@ -200,9 +315,16 @@ Item {
 
         // hyprland 绑定触发（Super + B）显示，ESC 或再按一次收起
         function workspace_view():void {
-            const shown = !panel_left.visible
-            panel_left.visible = shown
-            panel_right.visible = shown
+            // 用 revealed 而不是 visible 判断开关：
+            // 退出动画期间窗口还是 visible 的，用 visible 判断会连按两次都变成收起
+            const shown = !panel_left.revealed
+            if (shown) {
+                panel_left.show()
+                panel_right.show()
+            } else {
+                panel_left.hide()
+                panel_right.hide()
+            }
         }
     }
 }
