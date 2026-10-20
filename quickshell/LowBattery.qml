@@ -60,7 +60,7 @@ PanelWindow {
     }
     color:"transparent"
 
-    // 整屏覆盖的警告层，抓键盘焦点才能收到 ESC
+    // 整屏覆盖的警告层，抓键盘焦点才能收到 ESC 和空格
     focusable: true
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
@@ -80,11 +80,12 @@ PanelWindow {
         opacity:0.5
     }
 
-    // 键盘焦点，ESC 关闭
+    // 键盘焦点，ESC 或空格关闭
     Item {
         anchors.fill:parent
         focus:true
         Keys.onEscapePressed: root.visible = false
+        Keys.onSpacePressed: root.visible = false
     }
 
     // 警告图标 + 当前电量 + 关闭按钮；放在半透明背景外面，否则会被一起压暗
