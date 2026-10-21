@@ -90,4 +90,4 @@ hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("qs ipc call workspace_view workspace
 -- hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("qs ipc call lowbattery_warn visible"))
 
 -- lock
-hl.bind(mainMod .. " + L",hl.dsp.exec_cmd("hyprlock"))
+hl.bind(mainMod .. " + semicolon",hl.dsp.exec_cmd("hyprlock"))
