@@ -92,6 +92,6 @@
     "workbench.layoutControl.enabled": false,
     "diffEditor.ignoreTrimWhitespace": true,
     "git.confirmSync": false,
-    "diffEditor.hideUnchangedRegions.enabled": true,
-    "redhat.telemetry.enabled": false
+    "redhat.telemetry.enabled": false,
+    "diffEditor.hideUnchangedRegions.enabled": true
 }
