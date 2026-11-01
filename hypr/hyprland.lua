@@ -1,10 +1,5 @@
--- basic
-hl.monitor({
-    output = "",
-    mode = "1920x1080",
-    position = "0x0",
-    scale = 1,
-})
+-- monitor
+require("kk/monitor")
 
 -- exec
 require("kk/exec")
