@@ -1,5 +1,5 @@
 local terminal = "kitty"
-local fileManager = "dolphin"
+-- local fileManager = "dolphin"
 local menu = "rofi -show drun -show-icons"
 -- local menu = "hyprlauncher"
 local mainMod = "SUPER"
@@ -9,7 +9,7 @@ local floatWindowHeight = floatWindowWidth * 0.618
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exit())
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
+-- hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", function()
     hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
     hl.dispatch(hl.dsp.window.resize({ x=floatWindowWidth, y=floatWindowHeight }))

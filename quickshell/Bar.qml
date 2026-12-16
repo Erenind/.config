@@ -312,7 +312,7 @@ Scope {
                 // battery
                 Rectangle {
                     implicitHeight:33
-                    implicitWidth:50
+                    implicitWidth:30
                     color:"transparent"
 
                     MouseArea {
@@ -338,7 +338,9 @@ Scope {
                 Rectangle {
                     color: "transparent"
                     implicitHeight: 33
-                    implicitWidth: 105
+                    // implicitWidth: 105
+                    implicitWidth: 85
+                    
 
                     Text {
                         id: clockText
@@ -356,8 +358,7 @@ Scope {
                             triggeredOnStart: true
 
                             onTriggered: {
-
-                                clockText.text = Qt.formatDateTime(new Date(), "h:mm ap")
+                                clockText.text = Qt.formatDateTime(new Date(), "hh∶mm")
                             }
                         }
                     }
