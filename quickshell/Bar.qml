@@ -188,10 +188,12 @@ Scope {
                     id:volume_rect
                     visible: false
                     Layout.fillHeight: true;
-                    implicitWidth: 180;
+                    implicitWidth: 220;
                     color: "transparent"
                     RowLayout {
-                        anchors.centerIn:parent
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.rightMargin: 10
+                        anchors.right: parent.right
                         Text {
                             // text: `${Math.round(sink.audio.volume * 100)}`;
                             text: ""
@@ -259,7 +261,9 @@ Scope {
                     visible: false
                     color: "transparent"
                     RowLayout {
-                        anchors.centerIn: parent
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.rightMargin: 10
+                        anchors.right: parent.right
                         Text {
                             text: "󰃠"
                             color: wal.color4
@@ -312,7 +316,7 @@ Scope {
                 // battery
                 Rectangle {
                     implicitHeight:33
-                    implicitWidth:30
+                    implicitWidth:25
                     color:"transparent"
 
                     MouseArea {
@@ -339,7 +343,7 @@ Scope {
                     color: "transparent"
                     implicitHeight: 33
                     // implicitWidth: 105
-                    implicitWidth: 85
+                    implicitWidth: 90
                     
 
                     Text {
@@ -349,7 +353,9 @@ Scope {
                             pixelSize: 18
                             bold: true
                         }
-                        anchors.centerIn: parent
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12
 
                         Timer {
                             interval: 1000
