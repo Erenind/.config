@@ -86,7 +86,6 @@
     "editor.cursorSurroundingLines": 4,
     "c-cpp-compile-run.c-flags": "-Wall -Wextra -g3 -lm",
     "terminal.integrated.stickyScroll.enabled": false,
-    "chat.disableAIFeatures": true,
     "workbench.layoutControl.enabled": false,
     "diffEditor.ignoreTrimWhitespace": true,
     "git.confirmSync": false,

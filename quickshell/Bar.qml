@@ -316,7 +316,7 @@ Scope {
                 // battery
                 Rectangle {
                     implicitHeight:33
-                    implicitWidth:25
+                    implicitWidth:35
                     color:"transparent"
 
                     MouseArea {
@@ -355,7 +355,7 @@ Scope {
                         }
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.left: parent.left
-                        anchors.leftMargin: 12
+                        anchors.leftMargin: 15
 
                         Timer {
                             interval: 1000
