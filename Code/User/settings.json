@@ -19,6 +19,12 @@
         "<C-k>": false,
         "<C-o>": false
     },
+    "vim.normalModeKeyBindings": [
+        {
+            "before": ["space","e"],
+            "commands": ["workbench.action.toggleSidebarVisibility"]
+        }
+    ]
     // "keyboard.dispatch": "keyCode",
     // "workbench.navigationControl.enabled": false,
     // "workbench.layoutControl.enabled": false,
@@ -59,7 +65,7 @@
     "github.copilot.enable": {
         "*": false,
         "plaintext": false,
-        "markdown": true,
+        "markdown": false,
         "scminput": false
     },
     "github.copilot.nextEditSuggestions.enabled": false,
@@ -91,5 +97,6 @@
     "git.confirmSync": false,
     "redhat.telemetry.enabled": false,
     "diffEditor.hideUnchangedRegions.enabled": true,
-    "workbench.navigationControl.enabled": false
+    "workbench.navigationControl.enabled": false,
+    "chat.agent.enabled": false
 }

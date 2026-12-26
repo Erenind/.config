@@ -1,0 +1,24 @@
+# no close confirm
+confirm_os_window_close 0
+
+
+# font
+# font_family Noto Sans CJK SC
+font_size 12
+
+
+# quick delete
+map ctrl+backspace send_text all \x17
+
+
+# color init
+include ~/.cache/wal/colors-kitty.conf
+
+
+# background
+background_opacity 0.3
+dynamic_background_opacity yes
+
+
+# init window size
+remember_window_size no
