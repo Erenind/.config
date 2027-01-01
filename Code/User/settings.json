@@ -1,5 +1,5 @@
 {
-    "workbench.colorTheme": "Wal Bordered",
+    "workbench.colorTheme": "Halcyon",
     "fittencode.languagePreference.displayPreference": "zh-cn",
     "fittencode.languagePreference.commentPreference": "zh-cn",
     "editor.stickyScroll.enabled": false,
@@ -24,7 +24,7 @@
             "before": ["space","e"],
             "commands": ["workbench.action.toggleSidebarVisibility"]
         }
-    ]
+    ],
     // "keyboard.dispatch": "keyCode",
     // "workbench.navigationControl.enabled": false,
     // "workbench.layoutControl.enabled": false,
